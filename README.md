@@ -13,12 +13,29 @@
 - 可先閱讀一章範例，再確認；設定頁下載待辦 JSON，須另由 Agent 依有權使用的教材整理，不會自動生成40篇。
 - 可由 Agent 將已確認、有可核來源的任一目錄病種與章節匯出一張 Anki CSV；繁簡共用穩定 ID。
 
+## 安裝 Skill（常見 Agent）
+
+先[下載本倉庫 ZIP](https://github.com/bengdex/tcm-study-notes/archive/refs/heads/main.zip)並解壓，取出內層 `tcm-study-notes/` 技能資料夾（其中直接含有 `SKILL.md`、`assets/`、`references/`、`scripts/`、`tests/`）。不要把整個倉庫當成單一 Skill 上傳，也不要只複製 SKILL.md。先閱讀技能和腳本，同名技能先備份，不覆蓋。
+
+| Agent | 安裝方式 | 如何使用 |
+| --- | --- | --- |
+| Codex（CLI／桌面版） | 將完整技能資料夾複製到專案的 `.agents/skills/` 或個人的 `~/.agents/skills/`；本版先前亦於 `$CODEX_HOME/skills/`（通常 `~/.codex/skills/`）驗過技能辨識。重新開啟會話確認可選。 | `$tcm-study-notes` |
+| Claude Code | 複製到 `~/.claude/skills/tcm-study-notes/` 或專案內 `.claude/skills/tcm-study-notes/`，保留資料夾結構。 | `/tcm-study-notes` |
+| Claude（網頁／Cowork） | 啟用程式執行與檔案建立功能（如方案支援），將完整技能資料夾壓成 ZIP（ZIP 內第一層為 `tcm-study-notes/`），從技能管理頁新增並上傳。 | 啟用後指名使用 |
+| 豆包工作（電腦版） | 將技能資料夾內的所有檔案與子目錄壓成 ZIP，使 `SKILL.md` 位於壓縮包根目錄；在「插件 · 技能 → 添加 → 上传技能」選擇此 ZIP，管理頁確認已匯入。 | 新任務選擇技能或指名使用 |
+| WorkBuddy（電腦版） | 將技能包 ZIP 準備好，進入「专家·技能·连接器 → 技能 → 添加技能 → 上传技能」，選取本地包，再確認已安裝且啟用；若匯入器要求根目錄形式，依提示使用上述任一 ZIP 結構。 | 新任務選擇技能或指名使用 |
+
+官方操作參考：[Codex](https://developers.openai.com/codex/skills) · [Claude Code](https://code.claude.com/docs/en/skills) · [Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude) · [豆包工作](https://docs.volcengine.com/docs/veknow-private/knowledge-compilation-skill-guide?lang=zh) · [WorkBuddy](https://wb.tencentbuddy.com/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)。
+
+**相容性說明：** Codex 先前已通過原生隔離技能辨識測試，其他平台為依官方安裝流程提供的操作指引，本 Skill 尚未逐一完成實機匯入與呼叫驗收；選單名稱、帳號與工作區權限可能有差異。若不支援技能匯入，可在有檔案存取能力的工作模式提供完整技能資料夾，明確要求依 SKILL.md 執行。CSV 匯出需要可執行 Python 3 並可寫入輸出檔案的環境。不必公開上架技能，也不要為了載入技能額外提供憑證。
+
 ## 先試一病、一章、一張卡
 
-1. 下載／解壓本倉庫，將完整 `tcm-study-notes` 資料夾提供給 Codex；不要僅複製 SKILL.md。
-2. 如需安裝，複製至 `$CODEX_HOME/skills/`（通常 `~/.codex/skills/`）。同名技能先備份，不覆蓋。重新開啟會話，在技能清單確認可選。
-3. 提供允許本次處理的教材節錄及版本頁碼。先請 Agent 核來源、顯示一章筆記，不先批量。
-4. 確認內容後，匯出一張 CSV，先用獨立 Anki 牌組試匯。其他 Agent 依各平台匯入方式使用，尚未逐一實測。
+1. 完成上方任一平台安裝，或提供完整技能資料夾供 Agent 讀取。
+2. 提供有權處理的教材節錄、版本與頁碼；先請 Agent 展示一章並核對來源。
+3. 確認後僅匯出一張 CSV，先在獨立 Anki 牌組試匯，不動原進度。
+
+非 Codex 平台可將以下提示詞中的 `$tcm-study-notes` 改成「中醫師承筆記助手（tcm-study-notes）」，或先在介面選取技能。
 
 **提示詞 A：先預覽**
 ```text
