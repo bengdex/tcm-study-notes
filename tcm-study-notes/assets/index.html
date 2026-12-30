@@ -1,0 +1,263 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>內科師承筆記 Skill｜V3.4 繁簡雙語＋Anki CSV</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.65 system-ui,sans-serif;color:#20312e;margin:0;background:#f1f5f3}main{max-width:880px;margin:auto;padding:18px}header,section{background:white;border:1px solid #d8e4df;border-radius:14px;padding:18px;margin-bottom:16px}header{background:#153e36;color:white}h1{font-size:25px;margin:0}h2{font-size:20px;margin:0 0 10px}h3{font-size:16px;margin:14px 0 8px}.sub{font-size:14px;color:#586a63}header .sub{color:#dcebe5}.count{font-size:19px;font-weight:700;color:#075d4b}button{border:1px solid #247a65;border-radius:8px;padding:9px 12px;background:#fff;color:#175847;font-size:15px;cursor:pointer}button.primary{color:white;background:#176a54}button[aria-pressed="true"]{background:#deefe7;color:#164e3d;border-color:#8ec1a6;font-weight:700}button:disabled{opacity:.55;cursor:not-allowed}.pills{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pill{border:1px solid #cbded4;border-radius:8px;padding:6px 10px;display:inline-flex;align-items:center;gap:6px}.fixed{background:#e5f3eb}.ext{color:#9a6026}.optional{background:#fff}input{accent-color:#19755b;width:17px;height:17px}select{font:inherit;max-width:100%;padding:6px;border:1px solid #cbded4;border-radius:8px;background:#fff;color:#20312e}details{margin:12px 0}summary{cursor:pointer;color:#175847;font-weight:600}.anki-entry{border-top:1px solid #dfe8e3;padding:8px 0;overflow-wrap:anywhere}.anki-entry p{white-space:pre-wrap;margin:5px 0}code{overflow-wrap:anywhere}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sticky{position:sticky;top:0;background:#fff;border-bottom:1px solid #d8e4df;padding:10px 0;z-index:2}.card{padding:13px 0;border-top:1px solid #dfe8e3}.card h3{margin:0}.card p{margin:6px 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;border-bottom:1px solid #e2eae6;padding:8px;vertical-align:top}th{background:#edf4f0}.notice{color:#72521b;background:#fcf6e7;padding:10px;border-radius:6px;font-size:14px}a{color:#176a54}footer{font-size:14px;color:#52665f} @media(max-width:540px){main{padding:10px}header,section{padding:13px}h1{font-size:22px}.pill{padding:5px 7px}td,th{padding:6px;font-size:14px}}
+</style>
+<main><header><h1>內科師承筆記 Skill</h1><p class="sub">V3.4 公開源碼版｜繁簡雙語｜產生範例 → 確認 → 批量設定 → Anki CSV</p><div class="row" id="langControls" aria-label="語言"><button type="button" id="langTW" lang="zh-Hant" aria-pressed="true">繁體中文</button><button type="button" id="langCN" lang="zh-Hans" aria-pressed="false">简体中文</button><span id="langStatus" role="status" class="sub">繁中作者維護版</span></div><p>80 個候選病證／學習主題 → 必選 20 ＋自選 20 → 40 篇筆記</p></header>
+<section><h2>1．選擇病種</h2><p class="sub">已預填推薦自選20病，可清除並重新選取。依內科常見教學模組及辨證練習價值初選；非官方考題頻率排名。＊為附病、分項或延伸主題，不保證可獨立計入師承行政篇數。</p>
+<div class="sticky"><div id="count" class="count" aria-live="polite"></div><div class="row"><button id="recommend" type="button">填入推薦20病</button><button id="clear" type="button">清除自選</button><button id="save" class="primary" type="button" disabled>下載選病設定</button></div></div><div id="groups"></div></section>
+<section><h2>2．設定筆記內容</h2><p class="sub">必選欄不能取消；選填欄可按個人需求勾選。</p><div id="fields" class="pills"></div><p class="notice">資料來源及待核標示為固定附註，不占內容欄位。禁止捏造老師批語、原始病歷、教材頁碼。</p></section>
+<section><h2>3．產生範例</h2><p class="sub">先確認選病及筆記欄位，再按「產生範例」。會依目前勾選欄位組合既有咳嗽示例（離線模板，非即時 AI 生成）。</p><div class="row"><button id="generate" class="primary" type="button">產生範例</button><span id="sampleStatus" role="status" class="sub"></span></div><div id="example" hidden></div><p class="notice">本頁是師承學習模板，不能用於診療。公開版只有一條可核對的概述分類示例；其餘章節須使用者提供有權使用的教材，經 Agent 核對及確認後匯出。</p>
+<div><a href="https://jxjyxb.bucm.edu.cn/ibucm/zhengwen/update/1_14a.htm">北京中醫藥大學《中醫內科學》教學大綱</a>，第一章肺系病證／咳嗽。僅供分類與格式示例，未收錄教材原文。</div></section>
+<section id="review"><h2>4．完成確認</h2><p class="sub">請先閱讀上一步的範例，確認欄位與篇幅。若更動病種或欄位，須重新產生範例及確認。</p><div class="row"><button id="confirm" class="primary" type="button" disabled>完成確認</button><span id="confirmStatus" role="status" class="sub">等待範例</span></div><div id="confirmedList" hidden></div><h3>確認後批量生成</h3><p class="notice">本次只驗證確認流程。按鈕會下載已確認的40病生成設定 JSON，供日後 Agent 使用；不呼叫模型，也不實際生成40篇。本頁只產生咳嗽概述示例，其餘章節及其他39病未生成，不能匯出。</p><button id="batch" class="primary" type="button" disabled>確認後批量生成（下載設定）</button><p id="batchStatus" role="status" class="sub"></p></section>
+<section id="anki"><h2>5．Anki 記憶卡｜章節批次匯出</h2>
+<p class="sub">確認後可依所選章節匯出 UTF-8 CSV，每病每章一張問答卡。不會呼叫 AI 或將尚未生成的筆記當成完成。本頁目前只能產生並確認咳嗽概述示例；其他39病尚未在本頁生成，不會匯出。</p>
+<h3>選擇範圍</h3><div class="pills"><label class="pill"><input id="ankiAll" type="radio" name="anki_scope" disabled>全部已選病種（僅有資料者）</label><label class="pill"><input id="ankiOne" type="radio" name="anki_scope" checked disabled>單一病種</label><select id="ankiDisease" aria-label="單一病種" disabled></select></div>
+<h3>選擇筆記章節（可複選）</h3><div class="pills" id="ankiFields"></div><p class="sub">例如只選「概述」：各病種各自生成獨立問答卡。空章節、待核或未生成的病種一律跳過；公開版僅提供概述示例。</p>
+<p id="ankiStatus" role="status" class="notice">請先產生範例與完成確認。</p>
+<button id="ankiDownload" type="button" class="primary" disabled>下載已選章節的 Anki CSV</button>
+<p id="ankiResult" role="status" class="sub"></p>
+<details id="ankiPreviewBox" hidden><summary>查看即將匯出的卡片和來源</summary><div id="ankiPreview"></div></details>
+<details><summary>首次匯入 Anki：設定三欄筆記類型（保留 ID 去重）</summary>
+<ol><li>先在 Anki 桌面版新建獨立試用牌組（不要直接覆蓋原有牌組）。建議先備份。</li>
+<li>工具 → 管理筆記類型 → 新增一個基本型的複製本，命名 TCM Study Notes。將欄位順序設為 ID、Question、Answer（三欄；ID 必須是第一欄）。如原型有 Front、Back，可改名 Question、Answer，再新增 ID 並移至第一欄。</li>
+<li>在卡片範本中，正面改為 <code>{{Question}}</code>，背面改為 <code>{{FrontSide}}&lt;hr id=answer&gt;{{Answer}}</code>，ID 不顯示於卡面。</li>
+<li>檔案 → 匯入，選 CSV、上述筆記類型與試用牌組。確認逗號分隔、允許 HTML、欄位 1→ID、2→Question、3→Answer、4→標籤；確認預覽與卡片數再匯入。</li>
+<li>同一筆記類型下再次匯入，以第一欄 ID 比對並選擇更新既有筆記（不是新增重複）。繁簡版本使用相同 ID；切換語言再匯入會更新文字而不是建立第二套卡，若想各存一套需分開筆記類型。</li></ol>
+<p class="notice">CSV 是純文字檔，不是 .apkg。建議先由桌面 Anki 匯入及核對，再同步至手機；本頁不讀寫你的 Anki 牌組或進度。不使用 Excel 另存，以免編碼或引號格式被改動。</p>
+<p><a href="https://docs.ankiweb.net/importing/text-files.html">Anki 官方 CSV／文字檔匯入規則</a>；<a href="https://docs.ankiweb.net/templates/intro.html">Anki 官方卡片範本</a>。</p></details>
+</section><section><h2>6．版本邊界</h2><p><b>V1</b> 選病、固定／自選小節、生成可核對的筆記（先只做內科）。<br><b>V2</b> 首頁繁／簡切換，核對術語與方名。<br><b>V3</b> 整份筆記可複選章節，跨已選病種或單病匯出 Anki CSV；僅限既有實例及有內容章節。<br>目前 V3.4 公開版僅提供一個咳嗽概述示例及本地 CSV 匯出，其他章節皆待核（不是40病生成）；簡中為 AI 轉換，來源連結、原始教材名稱及頁碼保留。教材全量核對、外婦兒科不納入本版。</p><footer>病種篩選參考：<a href="https://www.gxtcmu.edu.cn/rklc/jysjs/nkxjys/jxyhygl/kcy/content_31929">廣西中醫藥大學《中醫內科學》</a>、<a href="https://www.muhn.edu.cn/zyxy/info/1028/1211.htm">海南醫科大學內科課程</a>。延伸主題為本專案規劃，非聲稱80項均為上述單一大綱的獨立章節。</footer></section>
+</main>
+<script>
+const T2S={"並":"并","來":"来","個":"个","傷":"伤","僅":"仅","價":"价","兒":"儿","內":"内","兩":"两","別":"别","劃":"划","動":"动","勞":"劳","匯":"汇","參":"参","員":"员","問":"问","啟":"启","單":"单","嘔":"呕","圍":"围","執":"执","婦":"妇","學":"学","實":"实","將":"将","專":"专","對":"对","導":"导","屬":"属","師":"师","廣":"广","張":"张","後":"后","徵":"征","憑":"凭","憶":"忆","應":"应","換":"换","擇":"择","據":"据","數":"数","斷":"断","於":"于","時":"时","暈":"晕","會":"会","業":"业","標":"标","機":"机","檢":"检","欄":"栏","歷":"历","歸":"归","氣":"气","涼":"凉","湯":"汤","滿":"满","濁":"浊","濕":"湿","瀉":"泻","為":"为","熱":"热","狀":"状","獨":"独","現":"现","產":"产","痙":"痉","療":"疗","癆":"痨","癇":"痫","癢":"痒","癭":"瘿","癰":"痈","癲":"癫","發":"发","盜":"盗","確":"确","碼":"码","種":"种","稱":"称","積":"积","筆":"笔","節":"节","範":"范","篩":"筛","簡":"简","納":"纳","組":"组","結":"结","絡":"络","經":"经","維":"维","綱":"纲","緊":"紧","線":"线","編":"编","練":"练","續":"续","習":"习","聲":"声","脅":"胁","脈":"脉","脹":"胀","腎":"肾","腦":"脑","腫":"肿","膽":"胆","膿":"脓","臟":"脏","臨":"临","與":"与","薦":"荐","藥":"药","蘇":"苏","蘊":"蕴","處":"处","虛":"虚","虧":"亏","蟲":"虫","術":"术","補":"补","複":"复","襲":"袭","見":"见","規":"规","親":"亲","計":"计","記":"记","設":"设","診":"诊","註":"注","評":"评","認":"认","誘":"诱","語":"语","課":"课","調":"调","請":"请","證":"证","護":"护","讀":"读","資":"资","質":"质","載":"载","輸":"输","轉":"转","這":"这","連":"连","選":"选","遺":"遗","邊":"边","醫":"医","鈕":"钮","錄":"录","鑑":"鉴","閉":"闭","開":"开","間":"间","閱":"阅","關":"关","陰":"阴","陳":"陈","陽":"阳","階":"阶","際":"际","隨":"随","雙":"双","雜":"杂","離":"离","難":"难","頁":"页","項":"项","須":"须","預":"预","頭":"头","頻":"频","題":"题","類":"类","顫":"颤","風":"风","飲":"饮","養":"养","餘":"余","驗":"验","體":"体","鬱":"郁","鳴":"鸣","麥":"麦","黃":"黄","點":"点","齒":"齿"};
+Object.assign(T2S,{"議":"议","冊":"册","遺":"遗","寫":"写","應":"应","喚":"唤","復":"复","壓":"压","縮":"缩","貼":"贴","緩":"缓","誤":"误","導":"导","邏":"逻","輯":"辑","釋":"释","針":"针","療":"疗","漸":"渐","編":"编","連":"连","結":"结","種":"种","斷":"断","總":"总","綜":"综","線":"线","補":"补","擴":"扩","頻":"频","認":"认","簡":"简","條":"条","規":"规","係":"系","檔":"档","憑":"凭","證":"证","類":"类","碼":"码","獨":"独","隱":"隐","暫":"暂","顯":"显","欄":"栏","檔":"档","案":"案","匯":"汇","逗":"逗","號":"号","籤":"签","標":"标","籤":"签","擇":"择","複":"复","製":"制","啟":"启","層":"层","庫":"库","瀏":"浏","覽":"览","備":"备","份":"份","護":"护","蓋":"盖","訂":"订","寫":"写","務":"务","僅":"仅","須":"须","餘":"余","無":"无","優":"优","學":"学","習":"习","試":"试","錄":"录","檢":"检","請":"请","讀":"读","導":"导","輸":"输","獲":"获","隻":"只","擬":"拟","記":"记","憶":"忆","問":"问","答":"答","顧":"顾","覓":"觅","看":"看","塊":"块","對":"对","應":"应","選":"选","項":"项","圖":"图","劃":"划","欄":"栏","進":"进","樣":"样","檔":"档","則":"则","處":"处","錯":"错","啟":"启","雜":"杂","頁":"页","據":"据","較":"较","輯":"辑","種":"种","確":"确","譯":"译","純":"纯","並":"并","數":"数","張":"张","狀":"状","實":"实","正":"正","面":"面","背":"背","較":"较","體":"体","繁":"繁","簡":"简","異":"异","標":"标","剛":"刚","註":"注","腳":"脚","躍":"跃","邊":"边","裡":"里","為":"为","驗":"验","覺":"觉","覈":"核","豐":"丰","徑":"径","習":"习","範":"范","審":"审","啟":"启","彙":"汇","導":"导","詞":"词","異":"异"});
+const groups=[
+['肺系',['感冒','咳嗽','哮病','喘證'],['肺癰','肺癆','肺脹','肺痿','肺癌＊']],
+['心系',['心悸','胸痹','不寐'],['心衰','真心痛＊']],
+['腦系',['頭痛','眩暈','中風'],['癲證','狂證','癇證','痴呆','厥證','健忘＊']],
+['脾胃系',['胃痛','泄瀉','便秘'],['腹痛','胃痞','嘔吐','噎膈','呃逆','痢疾','吐酸＊','嘈雜＊','反胃＊','蟲證','胃癌＊','食積＊']],
+['肝膽系',['脅痛'],['黃疸','積證','聚證','鼓脹','癭病','膽脹','肝癌＊','膽石＊']],
+['腎系',['水腫','淋證'],['癃閉','遺精','陽痿','早泄＊','遺尿＊','尿濁＊','關格','腎勞＊']],
+['氣血津液',['鬱證','消渴'],['痰飲','自汗＊','盜汗＊','鼻衄＊','齒衄＊','咳血＊','吐血＊','便血＊','尿血＊','紫斑＊','內傷發熱','虛勞','肥胖＊']],
+['肢體經絡',['痹證','腰痛'],['痿證','顫證','痙證','麻木＊','肩痹＊','項痹＊']]
+];
+const core=groups.flatMap(g=>g[1]), elective=groups.flatMap(g=>g[2]);
+const recommended=['肺癰','肺脹','肺痿','心衰','真心痛＊','痴呆','癇證','腹痛','胃痞','嘔吐','痢疾','黃疸','鼓脹','癭病','癃閉','遺精','陽痿','痰飲','內傷發熱','虛勞'];
+const required=['概述','病機','證方對應'], extra=['證候與舌脈','診斷要點','相似病鑑別','辨證要點／治法','轉歸與調護','經典原文與出處'];
+const chosen=new Set(), selectedFields=new Set(extra.slice(0,4));
+const sections={
+  "概述": "本課綱將咳嗽分為外感、內傷兩類。這是分類複習示例，不提供個人診療建議。",
+  "病機": "待核：依使用者提供的教材整理病因、病機及病位。",
+  "證候與舌脈": "待核：依指定教材整理證候與舌脈，不填猜測。",
+  "診斷要點": "待核：依指定教材整理學習要點。",
+  "相似病鑑別": "待核：由教材選取相似病並整理比較欄位。",
+  "辨證要點／治法": "待核：依教材整理辨證原則。",
+  "轉歸與調護": "待核：依教材整理本章內容。",
+  "經典原文與出處": "待核：未提供原文及頁碼，不自行生成。"
+};
+const patterns=[["待核：證型","待核：代表方"]];
+
+const $=s=>document.getElementById(s);
+let preview=null, approval=null, batchMade=false, language='zh-Hant';
+let ankiScope='one', ankiDisease='咳嗽', ankiMade=false;
+const ankiSelected=new Set(['概述']);
+function t(s){
+ if(language==='zh-Hant')return s;
+ return Array.from(s).map(c=>T2S[c]||c).join('').replaceAll('栏位','字段').replaceAll('设定','设置').replaceAll('汇出','导出').replaceAll('呼叫模型','调用模型').replaceAll('产生范例','生成示例').replaceAll('范例','示例').replaceAll('复选','多选');
+}
+const tr=(s)=>t(s);
+const staticText=[];
+const walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT);
+for(let n=walker.nextNode();n;n=walker.nextNode()){
+ if(n.parentElement.closest('script,style,a,#langControls'))continue;
+ if(n.nodeValue.trim())staticText.push([n,n.nodeValue]);
+}
+const canonicalConfig=()=>({version:'V3.1',selected:[...core,...elective.filter(x=>chosen.has(x))],required:[...required],optional:extra.filter(x=>selectedFields.has(x)),note:'只供生成設定；方名、證型及教材來源須核對，不等同已完成40病',example:'咳嗽'});
+const signature=()=>JSON.stringify(canonicalConfig());
+function config(){
+ const c=canonicalConfig();
+ return {...c,language,output_language:language,language_note:language==='zh-Hans'?'简中由 AI 转换，原始教材名称与页码保留。':'繁中作者維護版（原始教材名稱與頁碼保留）。',
+ display:{selected:c.selected.map(t),required:c.required.map(t),optional:c.optional.map(t),note:t(c.note),example:t(c.example)}};
+}
+function invalidate(){
+ preview=null;approval=null;batchMade=false;ankiMade=false;
+}
+function renderSelections(){
+ $('count').textContent=t('必選 '+core.length+'/20 ・自選 '+chosen.size+'/20 ・合計 '+(core.length+chosen.size)+'/40');
+ $('save').disabled=chosen.size!==20;
+ $('groups').replaceChildren();
+ groups.forEach(([title,must,may])=>{
+ const h=document.createElement('h3');h.textContent=t(title+'（'+must.length+' 必選／'+may.length+' 可選）');$('groups').append(h);
+ const div=document.createElement('div');div.className='pills';
+ [...must,...may].forEach(name=>{
+ const locked=must.includes(name),l=document.createElement('label');l.className='pill '+(locked?'fixed':'optional');
+ const box=document.createElement('input');box.type='checkbox';box.checked=locked||chosen.has(name);box.disabled=locked||(!box.checked&&chosen.size===20);
+ box.onchange=()=>{box.checked?chosen.add(name):chosen.delete(name);render()};
+ l.append(box,document.createTextNode(t(name+(locked?'（必）':''))));div.append(l);
+ });$('groups').append(div);
+ });
+ $('fields').replaceChildren();
+ [...required,...extra].forEach(name=>{
+ const fixed=required.includes(name),l=document.createElement('label');l.className='pill '+(fixed?'fixed':'');
+ const box=document.createElement('input');box.type='checkbox';box.checked=fixed||selectedFields.has(name);box.disabled=fixed;
+ box.onchange=()=>{box.checked?selectedFields.add(name):selectedFields.delete(name);render()};
+ l.append(box,document.createTextNode(t(name+(fixed?'（必）':''))));$('fields').append(l);
+ });
+
+}
+function buildExample(){
+ $('example').replaceChildren();
+ [...required,...extra.filter(f=>selectedFields.has(f))].forEach(name=>{
+ let el=document.createElement('div');el.className='card';
+ let row=document.createElement('div');row.className='row';
+ let h=document.createElement('h3');h.textContent=t(name);
+ let b=document.createElement('button');b.type='button';b.textContent=t('匯出本章 CSV');b.disabled=!isApproved()||!recordContent('咳嗽',name);b.onclick=()=>exportAnki('咳嗽',[name]);
+ row.append(h,b);el.append(row);
+ if(name==='證方對應'){
+ const table=document.createElement('table');
+ const header=document.createElement('tr');['證型','代表方（教學參考）'].forEach(s=>{const th=document.createElement('th');th.textContent=t(s);header.append(th)});table.append(header);
+ patterns.forEach(pair=>{const tr=document.createElement('tr');pair.forEach(s=>{const td=document.createElement('td');td.textContent=t(s);tr.append(td)});table.append(tr)});
+ el.append(table);
+ }else{let p=document.createElement('p');p.textContent=t(sections[name]);el.append(p)}
+ $('example').append(el);
+ });
+}
+function refreshWorkflow(){
+ const validPreview=preview!==null&&preview===signature();
+ const validApproval=validPreview&&approval===preview;
+ $('generate').disabled=chosen.size!==20;
+ $('example').hidden=!validPreview;
+ if(validPreview)buildExample();else $('example').replaceChildren();
+ $('sampleStatus').textContent=t(validPreview?'範例完成：咳嗽／'+(required.length+selectedFields.size)+' 個欄位，請往下閱讀':chosen.size===20?'選擇完成，可產生範例':'請先選滿20個自選病種');
+ $('confirm').disabled=!validPreview;
+ $('batch').disabled=!validApproval;
+ $('confirmedList').hidden=!validApproval;
+ $('confirmedList').textContent=validApproval?t('已確認病種：')+JSON.parse(approval).selected.map(t).join('、'):'';
+ $('confirmStatus').textContent=t(validApproval?'已確認本次設定：40病，可以下載批量生成設定':validPreview?'尚未確認':'等待範例');
+ $('batchStatus').textContent=batchMade&&validApproval?t('已匯出設定。40篇尚未生成、未呼叫模型。'):'';
+ renderAnki();
+}
+function render(){invalidate();renderSelections();refreshWorkflow()}
+function setLanguage(next){
+ if(next!=='zh-Hant'&&next!=='zh-Hans')return;
+ language=next;ankiMade=false;document.documentElement.lang=language;
+ document.title=t('內科師承筆記 Skill｜V3.4 繁簡雙語＋Anki CSV');
+ $('langTW').setAttribute('aria-pressed',String(language==='zh-Hant'));
+ $('langCN').setAttribute('aria-pressed',String(language==='zh-Hans'));
+ $('langStatus').textContent=language==='zh-Hant'?'繁中作者維護版':'简中 AI 转换版';
+ $('langControls').setAttribute('aria-label',t('語言'));
+ staticText.forEach(([node,value])=>{node.nodeValue=t(value)});
+ renderSelections();refreshWorkflow();
+}
+function download(obj,filename){
+ const u=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=u;a.download=t(filename);a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+$('langTW').onclick=()=>setLanguage('zh-Hant');
+$('langCN').onclick=()=>setLanguage('zh-Hans');
+$('recommend').onclick=()=>{chosen.clear();recommended.forEach(x=>chosen.add(x));render()};
+$('clear').onclick=()=>{chosen.clear();render()};
+$('save').onclick=()=>{if(chosen.size!==20)return;download(config(),'內科Skill_40病選擇_V3.1.json')};
+$('generate').onclick=()=>{if(chosen.size!==20)return;preview=signature();approval=null;batchMade=false;refreshWorkflow()};
+$('confirm').onclick=()=>{if(!preview||preview!==signature())return;approval=preview;refreshWorkflow()};
+$('batch').onclick=()=>{
+ if(!approval||approval!==signature())return;
+ const manifest={...config(),review_status:'confirmed',preview_mode:'pre-authored offline example',batch_status:'not_executed',
+ instruction:t('供 Agent 後續讀取：依選定病種及欄位、指定教材逐一產出學習筆記，核對來源與證方；缺資料標待核，不編造病歷或批語。先確認資料及成本再執行。')+(language==='zh-Hans'?' 输出使用简体中文（原始教材名、原文及页码不转换）。':' 輸出使用繁體中文（原始教材名、原文及頁碼不轉換）。')};
+ download(manifest,'內科Skill_已確認_40病批量設定_V3.1.json');
+ batchMade=true;refreshWorkflow();
+};
+
+const diseaseKeys={'咳嗽':'cough'};
+const fieldKeys={'概述':'overview','病機':'pathogenesis','證方對應':'patterns','證候與舌脈':'signs','診斷要點':'diagnosis','相似病鑑別':'differential','辨證要點／治法':'principles','轉歸與調護':'care','經典原文與出處':'classics'};
+const questionPrompts={'概述':'依示例課綱，咳嗽如何分類？','病機':'核心病機及相關病位？','證方對應':'本教學示例的證型與代表方？','證候與舌脈':'本示例的證候及舌脈線索？','診斷要點':'教材記錄與診斷要點？','相似病鑑別':'如何整理相似病鑑別線索？','辨證要點／治法':'辨證重點與治法原則？','轉歸與調護':'複習轉歸、調護與警訊的要點？','經典原文與出處':'經典原文與出處？'};
+const coughSources='北京中醫藥大學《中醫內科學》教學大綱，第一章肺系病證／咳嗽：https://jxjyxb.bucm.edu.cn/ibucm/zhengwen/update/1_14a.htm';
+function isApproved(){return !!approval&&preview===approval&&approval===signature()}
+function activeFields(){return [...required,...extra.filter(x=>selectedFields.has(x))]}
+function recordContent(disease,section){
+ if(!diseaseKeys[disease]||!fieldKeys[section])return null;
+ if(disease==='咳嗽'){
+  if(section!=='概述')return null; // public example includes one verified overview only; pending chapters cannot export
+  const body=section==='證方對應'?patterns.map(pair=>pair.join('｜')).join('\n'):sections[section];
+  return typeof body==='string'&&body.trim()?{body:t(body),sources:coughSources,origin:'V3.4 公開分類示例'}:null;
+ }
+ return null;
+}
+function collectAnki(diseases,fields){
+ const allowedDiseases=new Set(canonicalConfig().selected), allowedFields=new Set(activeFields());
+ const seen=new Set(), out=[];
+ for(const disease of diseases)for(const field of fields){
+  if(!allowedDiseases.has(disease)||!allowedFields.has(field))continue;
+  const record=recordContent(disease,field);
+  if(!record)continue;
+  const id='tcm-internal-'+diseaseKeys[disease]+'-'+fieldKeys[field];
+  if(seen.has(id))continue;
+  seen.add(id);
+  const question=t(disease+'｜'+field+'：'+questionPrompts[field]);
+  const answer=record.body+'\n\n'+t('出處：')+'\n'+record.sources+'\n\n'+t(record.origin+'；教材學習示例，非臨床建議；指定紙本未核。');
+  out.push({id,disease,field,question,answer,tags:'TCM_Internal::'+diseaseKeys[disease]+' TCM_Section::'+fieldKeys[field]+' TCM_Education'});
+ }
+ return out;
+}
+function scopeDiseases(){return ankiScope==='one'?[ankiDisease]:canonicalConfig().selected}
+function exportFields(){return activeFields().filter(f=>ankiSelected.has(f))}
+function ankiRows(){return isApproved()?collectAnki(scopeDiseases(),exportFields()):[]}
+function escHtml(value){return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;").replace(/\r\n?|\n/g,'<br>')}
+function csvQuote(v){return '"'+String(v).replaceAll('"','""')+'"'}
+function serializeAnki(rows){
+ // First field is our stable ID, not an Anki-generated GUID.
+ const head=['#separator:Comma','#html:true','#columns:ID,Question,Answer,Tags','#tags column:4','#notetype:TCM Study Notes'];
+ const body=rows.map(row=>[row.id,escHtml(row.question),escHtml(row.answer),row.tags].map(csvQuote).join(','));
+ return [...head,...body].join('\r\n')+'\r\n';
+}
+function exportAnki(disease=null,fields=null){
+ if(!isApproved())return;
+ const rows=collectAnki(disease?[disease]:scopeDiseases(),fields||exportFields());
+ if(!rows.length)return;
+ const c=serializeAnki(rows);
+ const u=URL.createObjectURL(new Blob([c],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');
+ a.href=u;a.download='TCM_Internal_Anki_'+(disease?diseaseKeys[disease]+'_':ankiScope==='one'?diseaseKeys[ankiDisease]+'_':'')+language+'.csv';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+ ankiMade=true;$('ankiResult').textContent=t('已下載 '+rows.length+' 張卡的 CSV；尚未匯入 Anki。');
+}
+function renderAnki(){
+ const valid=isApproved(), selected=canonicalConfig().selected;
+ const fields=activeFields();
+ for(const f of ankiSelected)if(!fields.includes(f))ankiSelected.delete(f);
+ if(!selected.includes(ankiDisease))ankiDisease=selected[0];
+ $('ankiAll').disabled=!valid;$('ankiOne').disabled=!valid;
+ $('ankiAll').checked=ankiScope==='all';$('ankiOne').checked=ankiScope==='one';
+ const sel=$('ankiDisease');sel.replaceChildren();
+ selected.forEach(disease=>{
+  const option=document.createElement('option');option.value=disease;
+  option.textContent=t(disease+(diseaseKeys[disease]?'（本頁可產生範例）':'（本頁尚未生成）'));
+  sel.append(option);
+ });
+ sel.value=ankiDisease;sel.disabled=!valid||ankiScope!=='one';sel.setAttribute('aria-label',t('單一病種'));
+ $('ankiFields').replaceChildren();
+ fields.forEach(field=>{
+  const label=document.createElement('label');label.className='pill';
+  const cb=document.createElement('input');cb.type='checkbox';
+  cb.value=field;cb.checked=ankiSelected.has(field);cb.disabled=!valid;
+  cb.onchange=()=>{cb.checked?ankiSelected.add(field):ankiSelected.delete(field);ankiMade=false;renderAnki()};
+  label.append(cb,document.createTextNode(t(field)));$('ankiFields').append(label);
+ });
+ const rows=ankiRows(), available=new Set(rows.map(r=>r.disease)), expected=scopeDiseases().length*exportFields().length;
+ $('ankiDownload').disabled=!valid||rows.length===0;
+ $('ankiStatus').textContent=t(!valid?'請先產生範例與完成確認。':!exportFields().length?'請至少選擇一個章節。':'目前範圍 '+scopeDiseases().length+' 病 × '+exportFields().length+' 章；'+available.size+' 病有可匯出資料，可匯出 '+rows.length+' 張；'+(expected-rows.length)+' 病章組合無資料或待核，略過。');
+ if(!ankiMade)$('ankiResult').textContent='';
+ $('ankiPreviewBox').hidden=!valid||rows.length===0;$('ankiPreview').replaceChildren();
+ for(const row of rows){
+  const div=document.createElement('div');div.className='anki-entry';
+  const title=document.createElement('strong');title.textContent=row.question;
+  const p=document.createElement('p');p.textContent=row.answer;
+  div.append(title,p);$('ankiPreview').append(div);
+ }
+}
+$('ankiAll').onchange=()=>{ankiScope='all';ankiMade=false;renderAnki()};
+$('ankiOne').onchange=()=>{ankiScope='one';ankiMade=false;renderAnki()};
+$('ankiDisease').onchange=()=>{ankiDisease=$('ankiDisease').value;ankiMade=false;renderAnki()};
+$('ankiDownload').onclick=()=>exportAnki();
+
+recommended.forEach(x=>chosen.add(x));setLanguage('zh-Hant');
+</script></html>

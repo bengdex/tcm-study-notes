@@ -1,0 +1,16 @@
+# Local output, personal source and progress (never commit)
+__pycache__/
+*.pyc
+.env
+.env.*
+*.csv
+*.pdf
+*.docx
+*.apkg
+*.anki2
+reviewed-note*.json
+queue*.json
+*40病*.json
+private/
+progress/
+downloads/
